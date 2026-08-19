@@ -57,18 +57,25 @@ função, quais responsabilidades ela acumula.
 
 ### Tabela de imports
 
-| Módulo | Pode importar | Nunca importa |
-|---|---|---|
-| | | |
-| | | |
-| | | |
+| Módulo      | Pode importar               | Nunca importa              |
+|-------------|-----------------------------|----------------------------|
+|apresentação | negocio                     | apresentação, persistencia
+|negocio      | persistencia                | apresentação, negocio
+|persistencia | nenhum                      | apresentação, negocio
 
 ### Perguntas para responder na apresentação
 
 - Onde ficou a validação do formato do texto digitado? Por quê ali?
+
+  -> Na camada de negócio, pois é onde estão as regras de negócio.
+
 - A camada de negócio devolve texto pronto para exibir ou dados? Qual das duas
   opções o grupo escolheu, e o que isso custa?
+
+  -> Sim, texto para exibir. Custa só colocar mais if/else para mostrar cada caso. Mas é mais fácil de entender.
+
 - Se amanhã o sistema virasse uma API web, quantos arquivos precisariam mudar?
+  -> 2, o apresentação e o de negócio.
 
 ### Desafio extra
 
