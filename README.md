@@ -50,25 +50,38 @@ função, quais responsabilidades ela acumula.
 
 ### Entregas
 
-1. Árvore de pastas e arquivos.
-2. Tabela de imports permitidos: quem pode importar quem, e quem nunca importa quem.
-3. Uma frase justificando cada decisão que gerou discussão no grupo.
-4. A declaração de se as camadas ficaram fechadas ou abertas, e por quê.
+1. **Árvore de pastas e arquivos:**
+   - `matricula_apresentacao.py` (Apresentação)
+   - `matricula_negocio.py` (Negócio)
+   - `matricula_persistencia.py` (Persistência)
+
+2. **Tabela de imports permitidos:** preenchida abaixo.
+
+3. **Justificativa de decisão:** Decidimos que a validação estrutural do texto (como `.split(",")` e `.isdigit()`) seria movida totalmente para a camada de apresentação, para que a camada de negócio recebesse apenas argumentos tipados (`int`, `str`), mantendo-a isolada de detalhes da interface de terminal.
+
+4. **Camadas fechadas ou abertas:** Fechadas. A apresentação só se comunica com a camada de negócio para a execução do sistema (e isoladamente chama a criação de tabelas da persistência apenas na inicialização), e o negócio só fala com a persistência, garantindo que o banco não vaze para a interface.
 
 ### Tabela de imports
 
 | Módulo | Pode importar | Nunca importa |
 |---|---|---|
-| | | |
-| | | |
-| | | |
+| `matricula_apresentacao.py` | `matricula_negocio.py`, `matricula_persistencia.py` (apenas p/ seed) | `sqlite3` |
+| `matricula_negocio.py` | `matricula_persistencia.py` | `matricula_apresentacao.py`, `sqlite3` |
+| `matricula_persistencia.py` | `sqlite3`, `datetime` | `matricula_negocio.py`, `matricula_apresentacao.py` |
 
 ### Perguntas para responder na apresentação
 
-- Onde ficou a validação do formato do texto digitado? Por quê ali?
-- A camada de negócio devolve texto pronto para exibir ou dados? Qual das duas
-  opções o grupo escolheu, e o que isso custa?
-- Se amanhã o sistema virasse uma API web, quantos arquivos precisariam mudar?
+- **Onde ficou a validação do formato do texto digitado? Por quê ali?**
+
+Na camada de apresentação, porque tratar a string bruta (`split`, checar se é dígito) e alertar sobre o formato é puramente detalhe de interface/UI. O negócio já deve receber dados tipados limpos.
+
+- **A camada de negócio devolve texto pronto para exibir ou dados? Qual das duas opções o grupo escolheu, e o que isso custa?**
+
+O negócio devolve texto pronto na hora de criar a matrícula, mas devolve os dados puros (lista de tuplas) na hora de listar. Devolver texto pronto custa flexibilidade: se no futuro precisarmos internacionalizar a mensagem ou enviá-la num JSON de API, a camada de negócio precisará ser alterada ou forçará a nova interface a fazer um parse de string.
+
+- **Se amanhã o sistema virasse uma API web, quantos arquivos precisariam mudar?**
+
+Apenas 1 arquivo. O `matricula_apresentacao.py` seria descartado ou substituído pelas rotas de um framework Web (como FastAPI ou Flask), e os arquivos de Negócio e Persistência seriam reaproveitados sem alterar uma única linha.
 
 ### Desafio extra
 
