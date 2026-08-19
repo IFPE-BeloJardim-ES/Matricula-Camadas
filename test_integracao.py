@@ -30,7 +30,7 @@ class TestMatriculaIntegracao(unittest.TestCase):
         )
 
         # Se os alunos renomearem o arquivo principal, basta mudar aqui:
-        arquivo_principal = "matricula_monolito.py"
+        arquivo_principal = "main.py"
 
         resultado = subprocess.run(
             ["python3", arquivo_principal],
