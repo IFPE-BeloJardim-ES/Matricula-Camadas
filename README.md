@@ -1,4 +1,5 @@
 # Sistema de Matrícula — versão monolítica
+aluno Agdo josé samuel
 
 Exercício da aula *Estilos Arquiteturais II: Arquitetura em Camadas*.
 
@@ -58,17 +59,17 @@ função, quais responsabilidades ela acumula.
 ### Tabela de imports
 
 | Módulo | Pode importar | Nunca importa |
-|---|---|---|
-| | | |
-| | | |
+|Apresentaçao|negocio, persistencia|---|
+|Negocio|persistencia | apresentação|
+|persistencia|dados |apresentaçao,negocio |
 | | | |
 
 ### Perguntas para responder na apresentação
 
-- Onde ficou a validação do formato do texto digitado? Por quê ali?
+- Onde ficou a validação do formato do texto digitado? Por quê ali? EM negocio, por que nela fica as regras do codigo
 - A camada de negócio devolve texto pronto para exibir ou dados? Qual das duas
-  opções o grupo escolheu, e o que isso custa?
-- Se amanhã o sistema virasse uma API web, quantos arquivos precisariam mudar?
+  opções o grupo escolheu, e o que isso custa? Ele devolve os dados, para a camada de apresentação apresentar
+- Se amanhã o sistema virasse uma API web, quantos arquivos precisariam mudar? Eu mudaria todos arquivos, para cada um fazer uma situação diferente, para ficar mais organizado
 
 ### Desafio extra
 
