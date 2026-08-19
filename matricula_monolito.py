@@ -14,7 +14,7 @@ BANCO = "escola.db"
 LIMITE_FALTAS = 3
 HORAS_PARA_PAGAR = 48
 
-
+# BD em persistencia
 def criar_tabelas():
     conn = sqlite3.connect(BANCO)
     conn.execute("CREATE TABLE IF NOT EXISTS aluno (id INTEGER PRIMARY KEY, nome TEXT, faltas INTEGER)")
@@ -27,7 +27,7 @@ def criar_tabelas():
     conn.commit()
     conn.close()
 
-
+# BD em persistencia
 def semear():
     conn = sqlite3.connect(BANCO)
     conn.execute("INSERT OR REPLACE INTO aluno VALUES (42, 'Ana Ribeiro', 1)")
@@ -37,7 +37,7 @@ def semear():
     conn.commit()
     conn.close()
 
-
+#  camada de negocios
 def matricular(entrada_usuario):
     """Recebe o texto digitado no formulário, valida, aplica as regras e grava."""
     partes = [p.strip() for p in entrada_usuario.split(",")]
@@ -93,7 +93,7 @@ def matricular(entrada_usuario):
         expira.strftime("%d/%m/%Y as %H:%M"),
     )
 
-
+# camada de negocios
 def cancelar_expiradas():
     conn = sqlite3.connect(BANCO)
     agora = datetime.now().isoformat()
@@ -107,7 +107,7 @@ def cancelar_expiradas():
     conn.close()
     return "%d matricula(s) expirada(s) cancelada(s)" % len(expiradas)
 
-
+# camada de negocios
 def listar(aluno_id):
     conn = sqlite3.connect(BANCO)
     linhas = conn.execute(
@@ -124,7 +124,7 @@ def listar(aluno_id):
         saida.append("  - %s (%s) — %s" % (codigo, nome_turma, situacao))
     return "\n".join(saida)
 
-
+#camada de apresentacao
 def menu():
     criar_tabelas()
     semear()
