@@ -1,76 +1,123 @@
-# Sistema de Matrícula — versão monolítica
+# Sistema de Matrícula — arquitetura em camadas
 
-Exercício da aula *Estilos Arquiteturais II: Arquitetura em Camadas*.
+Exercício da aula de Arquitetura de Software II.
 
-Um arquivo só, funcionando. Nada aqui está errado do ponto de vista funcional:
-interface de terminal, regras de negócio e acesso ao banco convivem no mesmo
-módulo, e é isso que vocês vão resolver.
+O objetivo deste projeto é separar as responsabilidades do sistema em três camadas:
+
+- apresentação: interação com o usuário
+- negócio: regras e validações
+- persistência: acesso ao banco de dados
+
+A versão inicial era monolítica, com tudo em um único arquivo. A refatoração busca preserva o comportamento observável do programa, mantendo a mesma funcionalidade, mas organizando melhor o código.
 
 ## Como rodar
 
-Requer apenas Python 3.8+ (o `sqlite3` já vem na biblioteca padrão).
+Requer Python 3.8+ e a biblioteca padrão `sqlite3`.
 
-```
+```bash
 python matricula_monolito.py
 ```
 
-O programa cria `escola.db` na pasta atual e semeia dois alunos e duas turmas:
+Ao executar, o programa cria o arquivo `escola.db` na pasta atual e semeia dados iniciais de alunos e turmas.
 
-| Aluno | id | Faltas |
-|---|---|---|
-| Ana Ribeiro | 42 | 1 |
-| Bruno Lima | 43 | 4 |
+## Estrutura do projeto
 
-| Turma | Código | Vagas |
-|---|---|---|
-| Engenharia de Software II | ES2 | 2 |
-| Arquitetura de Software | AS1 | 0 |
+```text
+Matricula-Camadas/
+├── Camadas/
+│   ├── apresentacao/
+│   │   ├── listar.py
+│   │   └── menu.py
+│   ├── negocio/
+│   │   └── matricula.py
+│   └── persistencia/
+│       ├── cancelar.py
+│       ├── criar_table.py
+│       └── semear_table.py
+├── matricula_monolito.py
+├── README.md
+├── test_integracao.py
+├── escola.db
+└── __pycache__/
+```
 
-Apague `escola.db` para voltar ao estado inicial.
+## Responsabilidade de cada camada
 
-### Roteiro de teste
+### Camada de apresentação
+Arquivos:
+- `Camadas/apresentacao/menu.py`
+- `Camadas/apresentacao/listar.py`
 
-Rode esta sequência antes de começar e anote as respostas do programa. Ao
-terminar a refatoração, rode de novo: as respostas devem ser as mesmas.
+Responsabilidade:
+- receber entrada do usuário
+- mostrar mensagens na tela
+- chamar as operações de negócio
 
-1. `1` → `42, ES2`
-2. `1` → `42, ES2` (de novo)
-3. `1` → `43, ES2`
-4. `1` → `42, AS1`
-5. `2` → `42`
-6. `3`
+### Camada de negócio
+Arquivo:
+- `Camadas/negocio/matricula.py`
 
-## A atividade
+Responsabilidade:
+- validar dados enviados pelo usuário
+- aplicar regras da matrícula
+- decidir se a operação pode ser concluída
 
-Separem o código em três camadas — apresentação, negócio e persistência — **sem
-alterar o comportamento observável do programa**.
+### Camada de persistência
+Arquivos:
+- `Camadas/persistencia/criar_table.py`
+- `Camadas/persistencia/semear_table.py`
+- `Camadas/persistencia/cancelar.py`
 
-Antes de mover qualquer linha, leiam o arquivo inteiro e marquem, para cada
-função, quais responsabilidades ela acumula.
+Responsabilidade:
+- criar tabelas
+- gravar e consultar dados no SQLite
+- manter o banco em estado consistente
 
-### Entregas
-
-1. Árvore de pastas e arquivos.
-2. Tabela de imports permitidos: quem pode importar quem, e quem nunca importa quem.
-3. Uma frase justificando cada decisão que gerou discussão no grupo.
-4. A declaração de se as camadas ficaram fechadas ou abertas, e por quê.
-
-### Tabela de imports
+## Tabela de imports
 
 | Módulo | Pode importar | Nunca importa |
 |---|---|---|
-| | | |
-| | | |
-| | | |
+| `apresentacao` | `negocio`, `persistencia` | `apresentacao` |
+| `negocio` | `persistencia` | `apresentacao` |
+| `persistencia` | `sqlite3` e estruturas internas do banco | `apresentacao`, `negocio` |
 
-### Perguntas para responder na apresentação
+Observação: o ideal da arquitetura em camadas é que:
+- apresentação dependa da negócio
+- negócio dependa da persistência
+- persistência não dependa de camadas superiores
 
-- Onde ficou a validação do formato do texto digitado? Por quê ali?
-- A camada de negócio devolve texto pronto para exibir ou dados? Qual das duas
-  opções o grupo escolheu, e o que isso custa?
-- Se amanhã o sistema virasse uma API web, quantos arquivos precisariam mudar?
+## Decisões discutidas no grupo
 
-### Desafio extra
+- Colocamos a validação de matrícula na camada de negócio porque essa regra pertence ao domínio do sistema e não à interface.
+- Separamos o banco em persistência para concentrar toda a lógica de acesso ao SQLite em um único lugar.
+- A apresentação ficou responsável somente por interagir com o usuário, sem decidir regras de negócio.
+- Mantivemos mensagens de retorno prontas para exibir para simplificar a camada de interface, mesmo sabendo que isso acopla um pouco a apresentação.
 
-Se terminarem antes: troquem a persistência por um dicionário em memória **sem
-alterar uma linha da camada de negócio**.
+## Camadas fechadas ou abertas?
+
+As camadas ficaram, em geral, mais fechadas do que abertas. Isso porque a regra de negócio e a persistência não dependem diretamente da interface de terminal. A ideia foi proteger o núcleo do sistema de mudanças externas.
+
+Mesmo assim, há ainda um pequeno acoplamento: a camada de apresentação acessa a persistência em alguns pontos. Isso deixa a arquitetura um pouco menos fechada do que o ideal, mas ainda mantém a organização em camadas.
+
+## Perguntas para apresentação
+
+### 1) Onde ficou a validação do formato do texto digitado? Por quê ali?
+
+A validação ficou na função `matricular()` dentro de `Camadas/negocio/matricula.py`.
+
+Ela está ali porque o formato da entrada é uma regra de negócio: antes de gravar qualquer coisa no banco, o sistema precisa confirmar que os dados informados são válidos.
+
+### 2) A camada de negócio devolve texto pronto para exibir ou dados? Qual opção o grupo escolheu, e o que isso custa?
+
+O grupo escolheu devolver texto pronto para exibir. A função `matricular()` retorna mensagens como:
+
+- `Formato invalido. Use: <id do aluno>, <codigo da turma>`
+- `Matricula de Ana Ribeiro em ES2 confirmada.`
+
+Isso deixa a camada de apresentação simples, mas custa um pouco de acoplamento: a regra de negócio precisa saber como a mensagem será exibida ao usuário.
+
+### 3) Se amanhã o sistema virasse uma API web, quantos arquivos precisariam mudar?
+
+Em teoria, poucos arquivos. O núcleo do sistema — regras de negócio e persistência — poderia continuar praticamente igual. O que mudaria seria principalmente a camada de apresentação, que passaria a receber e responder via HTTP em vez de terminal.
+
+Ou seja, a maior mudança seria na interface de entrada e saída, e não na lógica do domínio.
