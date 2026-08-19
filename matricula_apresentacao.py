@@ -8,19 +8,11 @@ Rodar:  python matricula_monolito.py
 """
 
 
-from matricula_negocio import matricular, cancelar_expiradas
-from matricula_persistencia import BANCO, criar_tabelas, semear
-import sqlite3
-
+from matricula_negocio import matricular, cancelar_expiradas, listar_matriculas
+from matricula_persistencia import criar_tabelas, semear
 
 def listar(aluno_id):
-    conn = sqlite3.connect(BANCO)
-    linhas = conn.execute(
-        "SELECT m.turma, t.nome, m.expira_em, m.paga "
-        "FROM matricula m JOIN turma t ON t.codigo = m.turma WHERE m.aluno_id = ?",
-        (aluno_id,),
-    ).fetchall()
-    conn.close()
+    linhas = listar_matriculas(aluno_id)
     if not linhas:
         return "Nenhuma matricula encontrada"
     saida = ["Matriculas do aluno %d:" % aluno_id]
@@ -37,7 +29,16 @@ def menu():
         print("\n1) Matricular  2) Listar  3) Cancelar expiradas  4) Sair")
         opcao = input("> ").strip()
         if opcao == "1":
-            print(matricular(input("id do aluno, codigo da turma: ")))
+            entrada_usuario = input("id do aluno, codigo da turma: ")
+            partes = [p.strip() for p in entrada_usuario.split(",")]
+            if len(partes) != 2:
+                print("Formato invalido. Use: <id do aluno>, <codigo da turma>")
+            elif not partes[0].isdigit():
+                print("O id do aluno precisa ser um numero")
+            else:
+                aluno_id = int(partes[0])
+                turma = partes[1].upper()
+                print(matricular(aluno_id, turma))
         elif opcao == "2":
             print(listar(int(input("id do aluno: "))))
         elif opcao == "3":
