@@ -51,25 +51,33 @@ função, quais responsabilidades ela acumula.
 ### Entregas
 
 1. Árvore de pastas e arquivos.
+    presentation.py - business.py - persistence.py
 2. Tabela de imports permitidos: quem pode importar quem, e quem nunca importa quem.
+    business importa de persistence
+    presentation importa de business
+    presentation importa de persistence (não recomendado)
 3. Uma frase justificando cada decisão que gerou discussão no grupo.
+    Algumas funções foram separadas para se encaixarem em suas camadas corretas.
 4. A declaração de se as camadas ficaram fechadas ou abertas, e por quê.
+    Fechadas, pois passam por todas as camadas.
 
 ### Tabela de imports
 
 | Módulo | Pode importar | Nunca importa |
 |---|---|---|
-| | | |
-| | | |
-| | | |
+| apresentation | business | persistence |
+| business | persistence | apresentation |
+| persistence | business AND apresentation |
 
 ### Perguntas para responder na apresentação
 
 - Onde ficou a validação do formato do texto digitado? Por quê ali?
+  Na camada de negócio, na função matricular.
 - A camada de negócio devolve texto pronto para exibir ou dados? Qual das duas
   opções o grupo escolheu, e o que isso custa?
+  Retorna dados para a camada de apresentação.
 - Se amanhã o sistema virasse uma API web, quantos arquivos precisariam mudar?
-
+  Somente o arquivo de persistência.
 ### Desafio extra
 
 Se terminarem antes: troquem a persistência por um dicionário em memória **sem
